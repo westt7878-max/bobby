@@ -1,4 +1,9 @@
 import unittest
+import json
+import threading
+from urllib.request import urlopen
+from bobby.core import Config, replay
+from bobby.__main__ import make_server
 from decimal import Decimal as D
 from bobby.backtest import (Experiment, fixture, session_features, folds,
     purged_training, run_session, summarize, bootstrap_sessions, experiment, STRATEGIES)
@@ -75,6 +80,21 @@ class BacktestTests(unittest.TestCase):
 
     def test_reproducible_report(self):
         self.assertEqual(self.report,experiment(self.cfg))
+
+    def test_research_http(self):
+        e=replay(Config(D("10000"),D("200"),D("500")))
+        with make_server(e,0) as server:
+            thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+            try:
+                base=f"http://127.0.0.1:{server.server_port}"
+                with urlopen(base+"/research",timeout=30) as r:
+                    self.assertIn(b"Research Laboratory",r.read())
+                with urlopen(base+"/api/research",timeout=60) as r:
+                    report=json.load(r)
+                self.assertEqual(report["mode"],"SYNTHETIC RESEARCH ONLY")
+                self.assertEqual(len(report["validation"]),24)
+            finally:
+                server.shutdown();thread.join()
 
     def test_configuration_guard(self):
         with self.assertRaises(ValueError):Experiment(sessions=7)
