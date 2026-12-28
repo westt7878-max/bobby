@@ -27,7 +27,7 @@ class AlphaTests(unittest.TestCase):
             b=list(read_bars(p,"MNQH7"));self.assertEqual(len(b),2)
             self.assertEqual((b[0].second,b[0].bsize,b[0].ofi),(2,5,3))
     def test_prefix_causality(self):
-        a=bars();self.assertEqual(list(features(a[:100],a[:100])),list(features(a,a))[:94])
+        a=bars();self.assertEqual(list(features(a[:100],a[:100])),list(features(a,a))[:95])
     def test_gap_rejected(self):
         a=bars(20);b=a[:10]+a[11:]
         self.assertFalse(any(x.second in range(10,16) for x in features(a,b)))
