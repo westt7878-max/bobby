@@ -1,5 +1,5 @@
-# Bobby AI MicroTrader
+# Bobby AI MicroTrader — V0.9 RC1
 
-Public M0 engineering baseline for an auditable, paper-only quantitative micro-trading research platform. No trading engine or live execution functionality exists at M0. No real-money order routing is permitted in V1 Beta.
+Paper-only quantitative micro-trading research platform. Synthetic quote ingestion, analytical agents, event-time paper execution, research laboratory, SQLite operations and local authenticated dashboard. No real-money execution route. Genuine data and financial validation remain outstanding.
 
-See PROJECT_CHARTER.md, ARCHITECTURE.md, ROADMAP.md, DECISIONS.md, ACCEPTANCE_MATRIX.csv and IMPLEMENTATION_STATUS.md. Private owner budget and account configuration remain outside this public repository. Never commit credentials, raw licensed data or personal records.
+See [installation](INSTALLATION.md), [roadmap](ROADMAP.md), [acceptance matrix](ACCEPTANCE_MATRIX.csv), [release review](M7_REVIEW.md) and [implementation status](IMPLEMENTATION_STATUS.md). Verified CI: [run 44](https://github.com/westt7878-max/bobby/actions/runs/52312884021). Technical Gate A remains partial; operational beta not accepted. Private configuration and licensed data must stay outside Git. Static demonstration source: public-demo/.
