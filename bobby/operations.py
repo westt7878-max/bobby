@@ -77,6 +77,7 @@ class Operations:
         if saved!=expected:raise ValueError("journal reconciliation failed")
         # Restart never automatically resumes the scheduler.
         self.running=False
+        self.command_count=self.db.execute("SELECT COUNT(*) FROM commands").fetchone()[0]
 
     def report(self):
         s=self.session.snapshot()
@@ -100,11 +101,15 @@ class Operations:
         try:
             self.apply(action,count)
             with self.db:
+                self.db.execute("BEGIN IMMEDIATE")
+                if self.db.execute("SELECT COUNT(*) FROM commands").fetchone()[0]!=self.command_count:
+                    raise ValueError("concurrent writer detected")
                 self.db.execute("INSERT INTO commands(action,count,digest) VALUES(?,?,?)",(action,count,self.digest()))
                 self.db.executemany("INSERT INTO journal VALUES(?,?)",[(i,encode(j)) for i,j in enumerate(self.session.engine.journal[before:],before)])
                 r=self.report()
                 if r["complete"]:
                     self.db.execute("INSERT OR REPLACE INTO reports VALUES(1,?)",(encode(r),))
+            self.command_count+=1
         except Exception:
             self.running=False
             self.fault="state write or execution failed; restart and reconcile"
@@ -161,7 +166,9 @@ class Operations:
                 while not self.shutdown.wait(.1):
                     try:self.tick()
                     except Exception:
-                        with self.lock:self.running=False
+                        with self.lock:
+                            self.running=False
+                            if not self.fault:self.fault="scheduler failed; restart and reconcile"
             self.worker=Thread(target=loop,daemon=True,name="bobby-synthetic-scheduler")
             self.worker.start()
 
