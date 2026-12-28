@@ -1,20 +1,20 @@
 ID,Gate,Test,Pass condition,Status
-A01,A,Installation,Clean documented install succeeds,Not run
-A02,A,Synthetic replay,Identical input gives identical ledger,Not run
-A03,A,Data quality,Stale duplicate invalid events safely handled,Not run
-A04,A,Causal features,Future events cannot alter prior features,Not run
-A05,A,Order lifecycle,Partial fills cancels and expiry reconcile,Not run
-A06,A,Costs,Spread fees latency slippage and FX correctly booked,Not run
-A07,A,Risk,Hard limits cannot be bypassed,Not run
-A08,A,Kill switch,Cancels flattens when quotes available and locks,Not run
-A09,A,Recovery,Restart reconciles state and prevents duplicates,Not run
-A10,A,Throughput,1000 simulated round trips without state errors,Not run
-A11,A,Security,No real execution path and authenticated administration,Not run
-A12,A,Dashboard,Metrics match ledger and source labels correct,Not run
-A13,A,Simulated sessions,Five representative sessions no critical failure,Not run
-B01,B,Live data,Licensed genuine feed validated,Blocked
-B02,B,Deployment,Persistent service health and recovery verified,Blocked
-B03,B,Paper sessions,Five live-data sessions reconciled,Blocked
-C01,C,Historical validation,Untouched chronological test and realistic costs,Not run
-C02,C,Stress testing,Positive net expectancy under 1.5x cost assumption,Not run
-C03,C,Forward validation,At least 30 paper sessions with uncertainty reported,Not run
+A01,A,Installation,Clean documented install succeeds,Partial - CI container and local browser passed; persistent host install pending
+A02,A,Synthetic replay,Identical input gives identical ledger,Pass - synthetic deterministic replay
+A03,A,Data quality,Stale duplicate invalid events safely handled,Partial - fixture validation only
+A04,A,Causal features,Future events cannot alter prior features,Pass - causal prefix and purge tests
+A05,A,Order lifecycle,Partial fills cancels and expiry reconcile,Pass - synthetic marketable order lifecycle
+A06,A,Costs,Spread fees latency slippage and FX correctly booked,Partial - assumed fees FX margin and latency
+A07,A,Risk,Hard limits cannot be bypassed,Partial - tested limits; production fault drills pending
+A08,A,Kill switch,Cancels flattens when quotes available and locks,Pass - synthetic halt and restart tests
+A09,A,Recovery,Restart reconciles state and prevents duplicates,Pass - tested crash and recovery scenarios
+A10,A,Throughput,1000 simulated round trips without state errors,Pass - 1000 high-resolution round trips
+A11,A,Security,No real execution path and authenticated administration,Partial - local auth and paper-only; full audit pending
+A12,A,Dashboard,Metrics match ledger and source labels correct,Partial - browser and API smoke passed; full accessibility and reconciliation audit pending
+A13,A,Simulated sessions,Five representative sessions no critical failure,Not run - five representative operational sessions pending
+B01,B,Live data,Licensed genuine feed validated,Blocked - licensed genuine feed
+B02,B,Deployment,Persistent service health and recovery verified,Blocked - persistent host
+B03,B,Paper sessions,Five live-data sessions reconciled,Blocked - live-data paper sessions
+C01,C,Historical validation,Untouched chronological test and realistic costs,Blocked - genuine historical holdout
+C02,C,Stress testing,Positive net expectancy under 1.5x cost assumption,Not validated - synthetic scenarios only
+C03,C,Forward validation,At least 30 paper sessions with uncertainty reported,Blocked - forward paper sessions
