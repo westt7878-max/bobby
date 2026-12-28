@@ -4,14 +4,16 @@ from decimal import Decimal as D
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import secrets
-from .execution_ui import Session, PAGE as EXECUTION_PAGE
+from .execution_ui import PAGE as EXECUTION_PAGE
+from .operations import Operations
+from .operations_ui import PAGE as OPERATIONS_PAGE
 from .core import Config, replay
 from .research_demo import demo
 from .backtest import Experiment, experiment
 from .research_ui import PAGE as RESEARCH_PAGE
 from functools import lru_cache
 
-PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bobby V0.5 Alpha</title><style>body{font:16px system-ui;background:#0b1320;color:#e7eef8;margin:2rem;max-width:1100px}h1{color:#7dd3fc}section{background:#172335;padding:1rem;border-radius:8px;margin:1rem 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #344155}small{color:#b8c8dd}#trades{overflow:auto}</style><h1>Bobby AI MicroTrader</h1><p>V0.1 Alpha • SYNTHETIC PAPER REPLAY • No live orders</p><nav><a style="color:#7dd3fc" href="/intelligence">AI intelligence and roadmap</a> | <a style="color:#7dd3fc" href="/execution">Risk &amp; Execution Centre</a> | <a style="color:#7dd3fc" href="/research">Research Laboratory</a></nav><section id="summary">Loading replay state...</section><section><h2>Completed trades</h2><div id="trades"></div></section><small>Fixed synthetic FX, fees and margin. Immediate marketable fills with configured slippage. Not a profitability test. Read-only local snapshot.</small><script>fetch('/api/state').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(s=>{const summary=document.getElementById('summary');for(const [k,v] of Object.entries({'Mode':s.mode,'GBP balance':s.balance_gbp,'GBP equity':s.equity_gbp,'Round trips':s.trades.length,'Halted':s.halted,'Reason':s.halt_reason??'None'})){const p=document.createElement('p');p.textContent=k+': '+v;summary.append(p)}summary.firstChild.remove();const table=document.createElement('table');const keys=['symbol','side','entry_t','exit_t','gross_fill_gbp','fees_gbp','net_gbp','reason'];const head=table.insertRow();for(const k of keys){const th=document.createElement('th');th.textContent=k;head.append(th)}for(const t of s.trades){const row=table.insertRow();for(const k of keys)row.insertCell().textContent=t[k]}document.getElementById('trades').append(table)}).catch(e=>document.getElementById('summary').textContent='Error loading state: '+e.message)</script></html>'''
+PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bobby V0.6 Alpha</title><style>body{font:16px system-ui;background:#0b1320;color:#e7eef8;margin:2rem;max-width:1100px}h1{color:#7dd3fc}section{background:#172335;padding:1rem;border-radius:8px;margin:1rem 0}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.5rem;border-bottom:1px solid #344155}small{color:#b8c8dd}#trades{overflow:auto}</style><h1>Bobby AI MicroTrader</h1><p>V0.1 Alpha • SYNTHETIC PAPER REPLAY • No live orders</p><nav><a style="color:#7dd3fc" href="/intelligence">AI intelligence and roadmap</a> | <a style="color:#7dd3fc" href="/execution">Risk &amp; Execution Centre</a> | <a style="color:#7dd3fc" href="/research">Research Laboratory</a></nav><section id="summary">Loading replay state...</section><section><h2>Completed trades</h2><div id="trades"></div></section><small>Fixed synthetic FX, fees and margin. Immediate marketable fills with configured slippage. Not a profitability test. Read-only local snapshot.</small><script>fetch('/api/state').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(s=>{const summary=document.getElementById('summary');for(const [k,v] of Object.entries({'Mode':s.mode,'GBP balance':s.balance_gbp,'GBP equity':s.equity_gbp,'Round trips':s.trades.length,'Halted':s.halted,'Reason':s.halt_reason??'None'})){const p=document.createElement('p');p.textContent=k+': '+v;summary.append(p)}summary.firstChild.remove();const table=document.createElement('table');const keys=['symbol','side','entry_t','exit_t','gross_fill_gbp','fees_gbp','net_gbp','reason'];const head=table.insertRow();for(const k of keys){const th=document.createElement('th');th.textContent=k;head.append(th)}for(const t of s.trades){const row=table.insertRow();for(const k of keys)row.insertCell().textContent=t[k]}document.getElementById('trades').append(table)}).catch(e=>document.getElementById('summary').textContent='Error loading state: '+e.message)</script></html>'''
 
 
 INTELLIGENCE_PAGE = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bobby AI Intelligence</title><style>body{font:16px system-ui;background:#0b1320;color:#e7eef8;margin:2rem;max-width:1100px}h1,a{color:#7dd3fc}section{background:#172335;padding:1rem;border-radius:8px;margin:1rem 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}article{background:#213049;border-radius:8px;padding:12px}small{color:#b8c8dd}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.5rem;border-bottom:1px solid #344155}.scroll{overflow:auto}select{font:inherit;padding:.4rem}</style><h1>Bobby AI Intelligence</h1><p>V0.3 Alpha | SYNTHETIC RESEARCH ONLY | Execution disabled</p><nav><a href="/">Paper replay</a></nav><section id="summary">Loading...</section><section><h2>Agent monitor</h2><label>Prediction horizon <select id="horizon"><option>5</option><option>15</option><option>30</option><option>60</option></select> seconds</label><div class="grid" id="agents"></div></section><section><h2>Model registry and challenger comparison</h2><div class="scroll" id="models"></div><div id="comparisons"></div><small>Lower validation RMSE is not evidence of trading profitability. No promotion is available.</small></section><section><h2>Roadmap and open dependencies</h2><p>M0 approved · M1 approved · M2 conditional: genuine feed blocked · M3 research foundation · M4 event-time paper execution · M5 independent financial validation · M6 dashboard and monitoring · M7 deployment and QA · M8 operational beta.</p><p>Next UI: live data health, feature drift, model calibration, walk-forward results, risk and ledger reconciliation. No real-money execution in beta.</p></section><script>
@@ -22,16 +24,21 @@ const c=document.getElementById('comparisons');c.replaceChildren();const ids=new
 document.getElementById('horizon').addEventListener('change',()=>{if(state)render()});fetch('/api/intelligence').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(s=>{state=s;document.getElementById('summary').replaceChildren(node('p',s.mode+' | '+s.feature_count+' feature rows | '+s.models.length+' research candidates'),node('p',s.warning),node('p','Genuine data: '+s.genuine_data));render()}).catch(e=>document.getElementById('summary').textContent='Error: '+e.message);
 </script></html>'''
 
-def make_server(engine, port=8000):
+def make_server(engine, port=8000, db_path=":memory:"):
     research = demo()
-    session = Session(engine.cfg.capital, engine.cfg.daily_loss, engine.cfg.drawdown)
+    session = Operations(engine.cfg.capital, engine.cfg.daily_loss, engine.cfg.drawdown, db_path)
     token = secrets.token_hex(32)
     @lru_cache(maxsize=1)
     def research_report():
         return experiment(Experiment(capital=engine.cfg.capital, loss=engine.cfg.daily_loss, drawdown=engine.cfg.drawdown))
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            if self.path == "/api/research":
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                self.send_error(403);return
+            if self.path == "/api/operations/report":
+                body = json.dumps(session.snapshot()["report"]).encode()
+                kind = "application/json"
+            elif self.path == "/api/research":
                 body = json.dumps(research_report(), allow_nan=False).encode()
                 kind = "application/json"
             elif self.path == "/research":
@@ -53,6 +60,9 @@ def make_server(engine, port=8000):
                 body = INTELLIGENCE_PAGE.encode()
                 kind = "text/html; charset=utf-8"
             elif self.path == "/":
+                body = OPERATIONS_PAGE.replace("__TOKEN__", token).encode()
+                kind = "text/html; charset=utf-8"
+            elif self.path == "/legacy":
                 body = PAGE.encode()
                 kind = "text/html; charset=utf-8"
             else:
@@ -65,6 +75,8 @@ def make_server(engine, port=8000):
             self.end_headers()
             self.wfile.write(body)
         def do_POST(self):
+            if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
+                self.send_error(403);return
             if not secrets.compare_digest(self.headers.get("X-Bobby-Token",""),token):
                 self.send_error(403); return
             origin=self.headers.get("Origin")
@@ -72,16 +84,30 @@ def make_server(engine, port=8000):
                 self.send_error(403); return
             actions={"/api/execution/step":lambda:session.advance(1),
                      "/api/execution/run":lambda:session.advance(100),
-                     "/api/execution/stop":session.stop}
+                     "/api/execution/stop":session.stop,
+                     "/api/operations/start":session.start,
+                     "/api/operations/pause":session.pause}
             if self.path not in actions:
                 self.send_error(404);return
-            body=json.dumps(actions[self.path](),default=str).encode()
+            try:
+                body=json.dumps(actions[self.path](),default=str).encode()
+            except (ValueError, RuntimeError):
+                self.send_error(409);return
             self.send_response(200)
             self.send_header("Content-Type","application/json")
             self.send_header("Cache-Control","no-store")
             self.send_header("Content-Length",str(len(body)))
             self.end_headers();self.wfile.write(body)
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    class Server(ThreadingHTTPServer):
+        def server_close(self):
+            super().server_close()
+            session.close()
+    try:
+        server=Server(("127.0.0.1", port), Handler)
+    except Exception:
+        session.close();raise
+    session.launch()
+    return server
 
 
 def main():
@@ -93,10 +119,11 @@ def main():
     p.add_argument("--seconds", type=int, default=180)
     p.add_argument("--serve", action="store_true")
     p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--db", default="data/private/operations.sqlite")
     args = p.parse_args()
     e = replay(Config(args.capital, args.daily_loss, args.drawdown), args.seed, args.seconds)
     if args.serve:
-        with make_server(e, args.port) as server:
+        with make_server(e, args.port, args.db) as server:
             print(f"Synthetic dashboard: http://127.0.0.1:{server.server_port}", flush=True)
             server.serve_forever()
     else:
