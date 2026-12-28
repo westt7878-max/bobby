@@ -4,7 +4,7 @@ Requires Python 3.13 and Linux (fcntl locking). Clone the develop branch, run py
 python -m bobby --capital "$BOBBY_CAPITAL" --daily-loss "$BOBBY_LOSS" --drawdown "$BOBBY_DRAWDOWN" --serve --db data/private/operations.sqlite
 ```
 Browse http://127.0.0.1:8000, username bobby. Basic auth is loopback only; never expose the HTTP port publicly. For remote access use an SSH tunnel to the host, not public port forwarding. The CLI sets restrictive umask. Use a private directory owned by the process user. Persistent server refuses missing/short password. In-memory test helper is not deployment mode.
-Docker Compose recipe is Linux host-network only, non-root, read-only root filesystem and named state volume. Set private environment variables above and run docker compose up --build. Docker verification is a separate gate. No auto-restart. Do not use a paid host without owner approval.
+Docker Compose recipe is Linux host-network only, non-root, read-only root filesystem and named state volume. Set private environment variables above and run docker compose up --build. Docker image build and network-isolated CLI replay passed CI run 44; persistent Compose deployment is unverified. No auto-restart. Do not use a paid host without owner approval.
 External supervisor example:
 ```sh
 mkdir -p data/private
