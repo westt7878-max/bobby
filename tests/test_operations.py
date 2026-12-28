@@ -1,6 +1,7 @@
 import unittest
 import tempfile
 import sqlite3
+from contextlib import closing
 import json
 import re
 import threading
@@ -85,7 +86,7 @@ class OperationsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/"test.sqlite"
             a=ops(path);a.advance(25);a.close()
-            with sqlite3.connect(path) as db:db.execute("UPDATE journal SET payload='bad' WHERE id=0")
+            with closing(sqlite3.connect(path)) as db, db:db.execute("UPDATE journal SET payload='bad' WHERE id=0")
             with self.assertRaises(ValueError):ops(path)
 
     def test_config_mismatch(self):
@@ -108,7 +109,7 @@ class OperationsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             path=Path(root)/"test.sqlite"
             a=ops(path);a.advance(1);a.close()
-            with sqlite3.connect(path) as db:db.execute("UPDATE commands SET digest='bad'")
+            with closing(sqlite3.connect(path)) as db, db:db.execute("UPDATE commands SET digest='bad'")
             with self.assertRaises(ValueError):ops(path)
 
     def test_http_admin(self):
