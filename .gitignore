@@ -9,3 +9,8 @@ data/raw/
 *.sqlite*
 node_modules/
 config/private*
+
+data/private/
+*.db
+*.db-wal
+*.db-shm
