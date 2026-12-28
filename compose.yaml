@@ -1,0 +1,15 @@
+services:
+  bobby:
+    build: .
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      BOBBY_PASSWORD: ${BOBBY_PASSWORD:?set a private password}
+    command: ["--capital","${BOBBY_CAPITAL:?set simulated capital}","--daily-loss","${BOBBY_LOSS:?set loss limit}","--drawdown","${BOBBY_DRAWDOWN:?set drawdown limit}","--serve","--db","/state/operations.sqlite"]
+    volumes:
+      - state:/state
+    restart: "no"
+volumes:
+  state:
