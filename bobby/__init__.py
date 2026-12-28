@@ -1,2 +1,2 @@
-"""Bobby paper-only research release candidate."""
-__version__ = "0.9.0rc1"
+"""Bobby paper-only synthetic engineering beta."""
+__version__ = "1.0.0b1"
