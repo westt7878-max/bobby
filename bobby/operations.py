@@ -175,7 +175,7 @@ class Operations:
     def snapshot(self):
         with self.lock:
             s=self.session.snapshot()
-            s.update(release="0.9.0rc1",running=self.running,fault=self.fault,
+            s.update(release="1.0.0b1",running=self.running,fault=self.fault,
                      max_steps=MAX_STEPS,report=self.report(),
                      data_health={"source":"synthetic fixture","genuine_feed":"blocked","quotes":self.session.step*2},
                      model_health={"mode":"research only","validated_models":0,"promotion":"disabled"},
