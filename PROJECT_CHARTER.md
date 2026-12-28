@@ -1,0 +1,4 @@
+# Bobby AI MicroTrader — public charter
+Build an auditable paper-only quantitative research platform for MES/MNQ, using 5, 15, 30 and 60 second prediction horizons. Aggressive research, not aggressive risk; milestone oversight. Private budget and simulated capital configuration are maintained separately. No paid purchases without explicit owner approval. No broker order routing or live credentials in beta. No guaranteed financial outcome. Capacity target 1,000 simulated round trips per session, never a trade quota.
+
+Technical readiness: five representative simulated sessions, all critical tests pass. Operational readiness: five genuine live-data paper sessions. Financial viability separately evaluated after at least 30 forward sessions and untouched historical data; no automatic live deployment.
