@@ -46,3 +46,5 @@ Run 44 on 22a6357: 75 Python tests, Chromium smoke and isolated Docker execution
 
 ### M8 beta1
 Five distinct bounded synthetic operational drills (normal, restart, manual halt, watchdog, backup restore); explicit readiness endpoint and UI. Verification pending CI. Genuine data, persistent hosting, multi-session cumulative accounting, actual FX/costs, security/accessibility review and physical storage-failure tests remain open. No automatic model activation or real routing. No paid purchases.
+
+Operational beta completion: bounded offline cumulative synthetic campaign runner added (bobby/campaign.py), with per-session durable journals, account carry-forward, cumulative peak and halt checks. Tests authored; verification tracked in CI. No actual exchange-session scheduling or live data. Databento historical introductory credits and sample datasets, CME DataMine limited samples identified; entitlement and suitable MES/MNQ data acquisition remain outstanding. No paid purchases. Persistent host and static demo deployment remain unresolved.
