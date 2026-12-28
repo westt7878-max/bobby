@@ -4,6 +4,11 @@ from decimal import Decimal as D
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import secrets
+import os
+import base64
+from pathlib import Path
+from threading import Thread, Event
+from .release import Guard
 from .execution_ui import PAGE as EXECUTION_PAGE
 from .operations import Operations
 from .operations_ui import PAGE as OPERATIONS_PAGE
@@ -24,17 +29,40 @@ const c=document.getElementById('comparisons');c.replaceChildren();const ids=new
 document.getElementById('horizon').addEventListener('change',()=>{if(state)render()});fetch('/api/intelligence').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(s=>{state=s;document.getElementById('summary').replaceChildren(node('p',s.mode+' | '+s.feature_count+' feature rows | '+s.models.length+' research candidates'),node('p',s.warning),node('p','Genuine data: '+s.genuine_data));render()}).catch(e=>document.getElementById('summary').textContent='Error: '+e.message);
 </script></html>'''
 
-def make_server(engine, port=8000, db_path=":memory:"):
-    research = demo()
-    session = Operations(engine.cfg.capital, engine.cfg.daily_loss, engine.cfg.drawdown, db_path)
+def make_server(engine, port=8000, db_path=":memory:", *, password=None, heartbeat=None):
+    if db_path!=":memory:" and (not password or len(password)<24):
+        raise ValueError("persistent server requires a password of at least 24 characters")
+    guard=Guard(db_path) if db_path!=":memory:" else None
+    try:
+        research = demo()
+        session = Operations(engine.cfg.capital, engine.cfg.daily_loss, engine.cfg.drawdown, db_path)
+        if guard and guard.unclean:session.stop()
+    except BaseException:
+        if guard:guard.close()
+        raise
     token = secrets.token_hex(32)
     @lru_cache(maxsize=1)
     def research_report():
         return experiment(Experiment(capital=engine.cfg.capital, loss=engine.cfg.daily_loss, drawdown=engine.cfg.drawdown))
     class Handler(BaseHTTPRequestHandler):
+        def authorized(self):
+            if password is None:return True
+            expected="Basic "+base64.b64encode(("bobby:"+password).encode()).decode()
+            if secrets.compare_digest(self.headers.get("Authorization",""),expected):return True
+            self.send_response(401)
+            self.send_header("WWW-Authenticate",'Basic realm="Bobby local"')
+            self.send_header("Cache-Control","no-store")
+            self.end_headers();return False
+        def end_headers(self):
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("X-Frame-Options","DENY")
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("Content-Security-Policy","default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'")
+            super().end_headers()
         def do_GET(self):
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 self.send_error(403);return
+            if not self.authorized():return
             if self.path == "/api/operations/report":
                 body = json.dumps(session.snapshot()["report"]).encode()
                 kind = "application/json"
@@ -77,6 +105,7 @@ def make_server(engine, port=8000, db_path=":memory:"):
         def do_POST(self):
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 self.send_error(403);return
+            if not self.authorized():return
             if not secrets.compare_digest(self.headers.get("X-Bobby-Token",""),token):
                 self.send_error(403); return
             origin=self.headers.get("Origin")
@@ -98,15 +127,32 @@ def make_server(engine, port=8000, db_path=":memory:"):
             self.send_header("Cache-Control","no-store")
             self.send_header("Content-Length",str(len(body)))
             self.end_headers();self.wfile.write(body)
+    heartbeat_stop=Event()
+    heartbeat_thread=None
     class Server(ThreadingHTTPServer):
         def server_close(self):
             super().server_close()
+            heartbeat_stop.set()
+            if heartbeat_thread:heartbeat_thread.join()
+            clean=not session.fault
             session.close()
+            if guard and not getattr(self,"guard_closed",False):
+                guard.close(clean=clean);self.guard_closed=True
     try:
         server=Server(("127.0.0.1", port), Handler)
     except Exception:
-        session.close();raise
+        session.close()
+        if guard:guard.close()
+        raise
     session.launch()
+    if heartbeat:
+        def pulse():
+            while not heartbeat_stop.is_set():
+                with session.lock:
+                    if session.fault:return
+                    Path(heartbeat).touch()
+                heartbeat_stop.wait(1)
+        heartbeat_thread=Thread(target=pulse,daemon=True);heartbeat_thread.start()
     return server
 
 
@@ -120,10 +166,12 @@ def main():
     p.add_argument("--serve", action="store_true")
     p.add_argument("--port", type=int, default=8000)
     p.add_argument("--db", default="data/private/operations.sqlite")
+    p.add_argument("--heartbeat")
     args = p.parse_args()
+    os.umask(0o077)
     e = replay(Config(args.capital, args.daily_loss, args.drawdown), args.seed, args.seconds)
     if args.serve:
-        with make_server(e, args.port, args.db) as server:
+        with make_server(e, args.port, args.db,password=os.environ.get("BOBBY_PASSWORD"),heartbeat=args.heartbeat) as server:
             print(f"Synthetic dashboard: http://127.0.0.1:{server.server_port}", flush=True)
             server.serve_forever()
     else:
