@@ -1,4 +1,4 @@
-# V0.9 RC — Linux local installation
+# V1.0 engineering beta — Linux local installation
 Requires Python 3.13 and Linux (fcntl locking). Clone the develop branch, run python -m unittest discover -s tests -v. No package dependencies for engine. Set a unique strong local password via read -rs BOBBY_PASSWORD; export BOBBY_PASSWORD (at least 24 characters). Set private simulated capital/loss/drawdown values at runtime, not in Git. Start:
 ```sh
 python -m bobby --capital "$BOBBY_CAPITAL" --daily-loss "$BOBBY_LOSS" --drawdown "$BOBBY_DRAWDOWN" --serve --db data/private/operations.sqlite
@@ -15,3 +15,5 @@ Offline backup and restore: stop server, then python -m bobby.release backup /ab
 Static demo: publish only public-demo directory from develop on confirmed Free Netlify team; no functions, API proxy, secrets or private data. Free Netlify project created; static deployment blocked by npm registry connectivity in the execution environment. See netlify.toml and current plan limits. 
 
 Netlify demo project: https://app.netlify.com/projects/bobby-ai-microtrader-demo. Free team confirmed. Project created, no published deploy verified. Deployment command requires npm registry access, unavailable in current execution environment. Publish only public-demo assets; no operational engine or private data. No paid workaround authorized.
+
+Run python -m bobby.beta_drills for isolated synthetic operational evidence. Each drill uses a generic fixture account and independent temporary database, not continuous live operation. Existing database command digests preserved; no automatic schema migration. Operational readiness remains blocked.
