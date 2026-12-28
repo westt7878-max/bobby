@@ -4,3 +4,5 @@ M0 engineering mobilisation complete: owner approval, governance folders, charte
 M1 V0.1 Alpha: local synthetic replay, in-memory ledger, basic deterministic risk, read-only loopback HTTP dashboard/API and 14 passing tests. Published to develop for owner review. No live market data, AI, deployment or profitability validation. See M1_REVIEW.md for limitations.
 
 M1 approved by owner. M2 V0.2 research data foundation delivered for review; 25 local tests passed, 10,000 synthetic quote replay. Genuine historical and live provider integration blocked by access/licensing; no paid purchases. See M2_REVIEW.md and DATA_SPECIFICATION.md. M3 pending review.
+
+M2 conditionally approved. M3 research modules and intelligence dashboard implementation published to develop. Added seven analytical modules, receive-time features, executable quote labels, purged chronological split, empirical baselines, research registry and comparable challenger metrics. Eleven new tests and CI configuration authored; actual execution not yet independently verified. No model activation, genuine data, paid services or live orders. M3 acceptance remains pending test execution and review.
