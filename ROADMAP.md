@@ -8,8 +8,8 @@
 | M4 | Decision engine, paper orders, costs, risk limits | Fill/reconciliation/kill switch tests | Conditionally approved; genuine data and persistence open |
 | M5 | Cost stress, baseline comparison, untouched test, reports | Reproducible negative or positive results | Conditionally approved; financial validation open |
 | M6 | Dashboard, automation, monitoring, recovery, model drift and data health | Integrated demo and operational tests | Conditionally approved; production operation open |
-| M7 | Persistent deployment, security, load tests | Technical acceptance gate | RC1 engineering delivered; Gate A partial |
-| M8 | Live-data paper sessions, financial evaluation | Operational gate and separate viability report | Not started |
+| M7 | Persistent deployment, security, load tests | Technical acceptance gate | Conditionally accepted; Gate A partial |
+| M8 | Live-data paper sessions, financial evaluation | Operational gate and separate viability report | Engineering beta published; operational gate blocked |
 
 Dependencies: licensed exchange data selection (M2); persistent hosting (M6/7); owner approval of paid services. Do not block synthetic development on these. Keep each change reviewable; commit tests and evidence with code.
 
@@ -43,3 +43,6 @@ Dependencies: licensed exchange data selection (M2); persistent hosting (M6/7); 
 
 ### RC1 evidence and remaining gates
 Run 44 on 22a6357: 75 Python tests, Chromium smoke and isolated Docker execution passed. M7 engineering release delivered; Gate A remains partial. Five representative operational sessions, persistent host installation, disk-full/power-loss drills, accessibility/security audit, multi-session accounting and actual execution calibration remain open. M8 genuine-data gate remains blocked. No live orders or paid purchases.
+
+### M8 beta1
+Five distinct bounded synthetic operational drills (normal, restart, manual halt, watchdog, backup restore); explicit readiness endpoint and UI. Verification pending CI. Genuine data, persistent hosting, multi-session cumulative accounting, actual FX/costs, security/accessibility review and physical storage-failure tests remain open. No automatic model activation or real routing. No paid purchases.
