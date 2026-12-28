@@ -11,6 +11,7 @@ from threading import Thread, Event
 from .release import Guard
 from .execution_ui import PAGE as EXECUTION_PAGE
 from .operations import Operations
+from .readiness import readiness
 from .operations_ui import PAGE as OPERATIONS_PAGE
 from .core import Config, replay
 from .research_demo import demo
@@ -63,7 +64,10 @@ def make_server(engine, port=8000, db_path=":memory:", *, password=None, heartbe
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 self.send_error(403);return
             if not self.authorized():return
-            if self.path == "/api/operations/report":
+            if self.path == "/api/readiness":
+                body = json.dumps(readiness()).encode()
+                kind = "application/json"
+            elif self.path == "/api/operations/report":
                 body = json.dumps(session.snapshot()["report"]).encode()
                 kind = "application/json"
             elif self.path == "/api/research":
