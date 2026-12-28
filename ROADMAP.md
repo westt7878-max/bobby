@@ -7,8 +7,8 @@
 | M3 | Causal features, seven agents, baselines, registry, intelligence UI | Leakage tests and research-only comparisons | Conditionally approved; genuine-data validation open |
 | M4 | Decision engine, paper orders, costs, risk limits | Fill/reconciliation/kill switch tests | Conditionally approved; genuine data and persistence open |
 | M5 | Cost stress, baseline comparison, untouched test, reports | Reproducible negative or positive results | Conditionally approved; financial validation open |
-| M6 | Dashboard, automation, monitoring, recovery, model drift and data health | Integrated demo and operational tests | Local operations foundation published; review pending |
-| M7 | Persistent deployment, security, load tests | Technical acceptance gate | Not started |
+| M6 | Dashboard, automation, monitoring, recovery, model drift and data health | Integrated demo and operational tests | Conditionally approved; production operation open |
+| M7 | Persistent deployment, security, load tests | Technical acceptance gate | RC1 engineering delivered; Gate A partial |
 | M8 | Live-data paper sessions, financial evaluation | Operational gate and separate viability report | Not started |
 
 Dependencies: licensed exchange data selection (M2); persistent hosting (M6/7); owner approval of paid services. Do not block synthetic development on these. Keep each change reviewable; commit tests and evidence with code.
@@ -40,3 +40,6 @@ Dependencies: licensed exchange data selection (M2); persistent hosting (M6/7); 
 - M7: actual process-crash and disk-full drills, OS-level single-instance ownership, durable fail-closed fault interlock, independent watchdog supervisor, authenticated deployment, private filesystem permissions, backups and tested restore, browser functional/accessibility checks, high-resolution load and soak tests. Harden emergency stop against concurrent actions; no public execution endpoint.
 - M7: configuration/schema migration and rollback, multiple sessions with cumulative account/risk accounting, immutable reports and data/model provenance checks. Keep scheduler paused after restart and require owner review.
 - M8: licensed genuine market data, provider reconnect/session and contract lifecycle, actual costs and FX, validated models, five live-data paper sessions and separate financial gate. No real-money execution; no paid services without owner approval.
+
+### RC1 evidence and remaining gates
+Run 44 on 22a6357: 75 Python tests, Chromium smoke and isolated Docker execution passed. M7 engineering release delivered; Gate A remains partial. Five representative operational sessions, persistent host installation, disk-full/power-loss drills, accessibility/security audit, multi-session accounting and actual execution calibration remain open. M8 genuine-data gate remains blocked. No live orders or paid purchases.
