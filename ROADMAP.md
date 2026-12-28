@@ -6,8 +6,8 @@
 | M2 | Historical/live adapter, data quality, immutable storage, replay | Timestamp/sequence and replay tests | Conditionally approved; genuine feed blocked |
 | M3 | Causal features, seven agents, baselines, registry, intelligence UI | Leakage tests and research-only comparisons | Conditionally approved; genuine-data validation open |
 | M4 | Decision engine, paper orders, costs, risk limits | Fill/reconciliation/kill switch tests | Conditionally approved; genuine data and persistence open |
-| M5 | Cost stress, baseline comparison, untouched test, reports | Reproducible negative or positive results | Synthetic research foundation published; review pending |
-| M6 | Dashboard, automation, monitoring, recovery, model drift and data health | Integrated demo and operational tests | Not started |
+| M5 | Cost stress, baseline comparison, untouched test, reports | Reproducible negative or positive results | Conditionally approved; financial validation open |
+| M6 | Dashboard, automation, monitoring, recovery, model drift and data health | Integrated demo and operational tests | Local operations foundation published; review pending |
 | M7 | Persistent deployment, security, load tests | Technical acceptance gate | Not started |
 | M8 | Live-data paper sessions, financial evaluation | Operational gate and separate viability report | Not started |
 
@@ -34,3 +34,9 @@ Dependencies: licensed exchange data selection (M2); persistent hosting (M6/7); 
 - Genuine-data gate: acquire licensed quotes; freeze independent final holdout before tuning, independently validate both instruments, calibrate cost and latency assumptions, evaluate multiple-testing bias, sample dependence and capacity. No financial claims from fixtures.
 - M6: durable local SQLite transaction journal and configuration, atomic checkpoint/replay recovery, persisted halt latch, session scheduler and watchdog, unified navigation, data/model/risk health views, end-of-session reports and private configuration. No real-money order routes. Hosting and paid services require separate approval.
 - M7: authenticated deployment, backup and restore drills, browser end-to-end and accessibility tests, load tests, security review. M8: genuine live-data paper sessions and separate financial gate.
+
+### M6 operational foundation and M7 acceptance
+- M6: SQLite WAL journal, atomic command/checkpoint writes, deterministic recovery and digest comparison, persisted halt, bounded synthetic scheduler, monotonic watchdog, local command centre and session report.
+- M7: actual process-crash and disk-full drills, OS-level single-instance ownership, durable fail-closed fault interlock, independent watchdog supervisor, authenticated deployment, private filesystem permissions, backups and tested restore, browser functional/accessibility checks, high-resolution load and soak tests. Harden emergency stop against concurrent actions; no public execution endpoint.
+- M7: configuration/schema migration and rollback, multiple sessions with cumulative account/risk accounting, immutable reports and data/model provenance checks. Keep scheduler paused after restart and require owner review.
+- M8: licensed genuine market data, provider reconnect/session and contract lifecycle, actual costs and FX, validated models, five live-data paper sessions and separate financial gate. No real-money execution; no paid services without owner approval.
