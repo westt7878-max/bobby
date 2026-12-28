@@ -11,7 +11,7 @@ A09,A,Recovery,Restart reconciles state and prevents duplicates,Pass - tested cr
 A10,A,Throughput,1000 simulated round trips without state errors,Pass - 1000 high-resolution round trips
 A11,A,Security,No real execution path and authenticated administration,Partial - local auth and paper-only; full audit pending
 A12,A,Dashboard,Metrics match ledger and source labels correct,Partial - browser and API smoke passed; full accessibility and reconciliation audit pending
-A13,A,Simulated sessions,Five representative sessions no critical failure,Not run - five representative operational sessions pending
+A13,A,Simulated sessions,Five representative sessions no critical failure,Pass - five bounded synthetic operational drills reconciled; CI run 52313731864; full exchange sessions not tested
 B01,B,Live data,Licensed genuine feed validated,Blocked - licensed genuine feed
 B02,B,Deployment,Persistent service health and recovery verified,Blocked - persistent host
 B03,B,Paper sessions,Five live-data sessions reconciled,Blocked - live-data paper sessions
