@@ -1,2 +1,4 @@
 # Status — 2026-12-28
 M0 engineering mobilisation complete: owner approval, governance folders, charter, architecture, backlog, decisions and 19-test matrix established. Owner authorised public repository. All eight baseline files published and independently retrieved on main. Private financial settings excluded. Google Drive documents not uploaded. Docker unavailable in development environment; genuine market data and persistent hosting remain future dependencies. No trading engine, application tests, genuine data, deployment or paid purchases. M1 pending owner milestone review. Operational and financial acceptance criteria remain untested.
+
+M1 V0.1 Alpha: local synthetic replay, in-memory ledger, basic deterministic risk, read-only loopback HTTP dashboard/API and 14 passing tests. Published to develop for owner review. No live market data, AI, deployment or profitability validation. See M1_REVIEW.md for limitations.
