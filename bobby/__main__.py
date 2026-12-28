@@ -64,7 +64,10 @@ def make_server(engine, port=8000, db_path=":memory:", *, password=None, heartbe
             if self.headers.get("Host") != f"127.0.0.1:{self.server.server_port}":
                 self.send_error(403);return
             if not self.authorized():return
-            if self.path == "/api/readiness":
+            if self.path == "/alpha":
+                body = ('<!doctype html><html lang="en"><meta charset="utf-8"><title>Alpha Research Centre</title><h1>Alpha Research Centre</h1><p>V1.1 research only. No validated edge or model activation.</p><a href="/">Command Centre</a><h2>Research modules</h2><p>Order flow imbalance, microprice, volatility, cross-market lead/lag, purged logistic model competition and calibration.</p><h2>Private research</h2><p>Run python -m bobby.alpha_research --help locally. Reports are not served or uploaded automatically. One historical window is exploratory only.</p></html>').encode()
+                kind = "text/html; charset=utf-8"
+            elif self.path == "/api/readiness":
                 body = json.dumps(readiness()).encode()
                 kind = "application/json"
             elif self.path == "/api/operations/report":
